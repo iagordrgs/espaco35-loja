@@ -11,4 +11,4 @@ Modo de cada par (conferir a prova que o programa indica antes de publicar):
 - `metal` (junto com outro modo, ex. `:forte:metal`): par com enfeite prateado pequeno; só tira vãos grandes, para o brilho do metal não virar furo.
 - `coluna`: prata, metálico claro e tênis com sola em degradê (ex.: E35-001, E35-017): a sombra é tratada coluna por coluna, só abaixo do sapato.
 
-Usados em 2026-11-26: forte em E35-014, 004, 027, 009, 016, 012, 041; forte com metal em E35-055; contato em E35-062; coluna em E35-001. O E35-017 (sola branca em degradê) não recortou bem e saiu da vitrine.
+Usados em 2026-11-26: forte em E35-014, 004, 027, 009, 016, 012, 041; forte com metal em E35-055;  ancora12 em E35-001; contato e ancora4 em E35-062. O E35-017 (sola branca em degradê) não recortou bem e saiu da vitrine.

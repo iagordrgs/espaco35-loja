@@ -20,7 +20,7 @@ TMP = Path(tempfile.gettempdir())  # provas: prova-escuro.jpg e prova-claro.jpg
 SAIDA.mkdir(parents=True, exist_ok=True)
 
 
-def recortar(origem: Path, forte: bool = False, contato: bool = False, vao_minimo: int = 60, coluna: bool = False):
+def recortar(origem: Path, forte: bool = False, contato: bool = False, vao_minimo: int = 60, coluna: bool = False, ancora: float = 0.0):
     a = np.asarray(Image.open(origem).convert("RGB")).astype(np.float32)
     mx, mn = a.max(axis=2), a.min(axis=2)
     dist = 255 - mn  # 0 = branco puro
@@ -98,6 +98,20 @@ def recortar(origem: Path, forte: bool = False, contato: bool = False, vao_minim
             idx = np.where(col)[0] + comeco
             sombra_contato[idx, x] = True
             alfa[idx, x] = np.clip(dist[idx, x] / 255 * 0.9, 0, 0.6)
+    if ancora:
+        # âncora pela cor: em cada coluna, abaixo do último ponto que tem cor (sola caramelo, sola creme), o cinza
+        # neutro é a sombra do chão do estúdio e sai inteiro (a sombra de verdade vem do site)
+        linhas = np.where((~fundo).any(axis=1))[0]
+        topo, base = linhas.min(), linhas.max()
+        inicio = int(topo + 0.5 * (base - topo))
+        tem_cor = (sat >= ancora) & (dist >= 20) & ~fundo
+        for x in range(tem_cor.shape[1]):
+            ys = np.where(tem_cor[inicio:, x])[0]
+            comeco = inicio + (ys.max() + 1 if len(ys) else 0)
+            neutro = ~fundo[comeco:, x] & (sat[comeco:, x] < ancora)
+            idx = np.where(neutro)[0] + comeco
+            alfa[idx, x] = 0
+            fundo[idx, x] = True
     alfa = np.asarray(Image.fromarray((alfa * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))).astype(np.float32) / 255
 
     # cor: tira o branco misturado (a = alfa*C + (1-alfa)*255)
@@ -135,7 +149,8 @@ imgs = []
 for par in sys.argv[1].split(","):
     # código:foto  ou  código:foto:forte  (modo forte = tira a sombra cinza sob a sola; só para sola colorida)
     codigo, arquivo, *modo = par.split(":")
-    out = recortar(R / "public" / "imagens" / arquivo, forte="forte" in modo, contato="contato" in modo, vao_minimo=250 if "metal" in modo else 60, coluna="coluna" in modo)
+    out = recortar(R / "public" / "imagens" / arquivo, forte="forte" in modo, contato="contato" in modo, vao_minimo=250 if "metal" in modo else 60, coluna="coluna" in modo,
+                  ancora=next((int(m[6:]) / 100 for m in modo if m.startswith("ancora")), 0.0))
     destino = SAIDA / f"{codigo.lower()}.webp"
     out.save(destino, "WEBP", quality=86, method=6)
     imgs.append(out)

@@ -44,6 +44,7 @@
   position: absolute; left: 5.5%; right: 5.5%; top: 17%; bottom: 12%; margin: 0; padding: 0; list-style: none;
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; column-gap: 2.6%; row-gap: 8%;
 }
+.parede { --prateleira-h: clamp(10px, 1vw, 16px); }
 .parede-nicho { position: relative; display: flex; min-width: 0; }
 .parede-par {
   position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
@@ -54,15 +55,20 @@
 
 /* o par: sombra projetada na parede para baixo e à direita (a luz vem de cima à esquerda) */
 .parede-foto {
-  position: relative; display: block; width: 100%; height: 80%; margin-bottom: -1%;
+  /* a sola pousa no meio do tampo da prateleira (logo atrás da borda clara da frente), não na beira de trás */
+  position: relative; z-index: 1; display: block; width: 100%; height: 80%; margin-bottom: calc(var(--prateleira-h) * -.58);
   filter: drop-shadow(12px 18px 14px rgba(0, 0, 0, .38)) drop-shadow(2px 3px 2px rgba(0, 0, 0, .32));
-  transition: transform .6s cubic-bezier(.2, .8, .2, 1);
 }
 .parede-foto img { object-fit: contain; object-position: center bottom; }
+.parede-foto::after { /* sombra de contato: escurece o acrílico logo embaixo da sola */
+  position: absolute; left: 12%; right: 10%; bottom: -3px; height: 9px; content: ""; z-index: -1;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0) 100%);
+  filter: blur(2px);
+}
 .is-vendido .parede-foto img { filter: grayscale(.85) brightness(.6); }
 
 /* prateleira de acrílico: tampo translúcido visto de cima + borda frontal que pega a luz, e sombra na parede */
-.parede-prateleira { position: relative; display: block; width: 104%; height: clamp(10px, 1vw, 16px); transition: filter .45s ease; }
+.parede-prateleira { position: relative; display: block; width: 104%; height: var(--prateleira-h); transition: filter .45s ease; }
 .parede-acrilico {
   position: absolute; inset: 0; display: block;
   clip-path: polygon(3% 0, 97% 0, 100% 66%, 100% 100%, 0 100%, 0 66%);
@@ -86,7 +92,6 @@
   filter: drop-shadow(0 0 6px rgba(255, 140, 50, .95)) drop-shadow(0 0 22px rgba(255, 112, 26, .5));
 }
 .parede-par:hover .parede-prateleira::after, .is-ativo .parede-prateleira::after, .parede-prateleira.is-acesa::after { opacity: 1; }
-.parede-par:hover .parede-foto { transform: translateY(-2.5%); }
 
 /* nome do par: aparece embaixo da prateleira ao passar o mouse */
 .parede-etiqueta {
@@ -183,7 +188,6 @@
 @keyframes parede-cresce { from { opacity: 0; transform: scale(.9); } }
 
 @media (hover: none) {
-  .parede-par:hover .parede-foto { transform: none; }
   .parede-nicho:not(.is-ativo) .parede-par:hover .parede-prateleira:not(.is-acesa) { filter: none; }
   .parede-nicho:not(.is-ativo) .parede-par:hover .parede-prateleira:not(.is-acesa) .parede-acrilico { background: linear-gradient(180deg, rgba(255, 255, 255, .06) 0%, rgba(240, 246, 250, .2) 58%, rgba(255, 255, 255, .95) 66%, rgba(226, 236, 242, .55) 80%, rgba(255, 255, 255, .42) 100%); }
   .parede-nicho:not(.is-ativo) .parede-par:hover .parede-prateleira:not(.is-acesa)::after { opacity: 0; }
