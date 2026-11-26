@@ -11,7 +11,7 @@
 export const VITRINE: string[] = [
   "E35-014",
   "E35-001",
-  "E35-017",
+  "E35-004",
   "E35-027",
   "E35-055",
   "E35-009",
@@ -22,6 +22,3 @@ export const VITRINE: string[] = [
 ];
 
 export const fotoVitrine = (codigo: string) => `/vitrine/${codigo.toLowerCase()}.webp`;
-
-// nome da transição que leva o par da prateleira até a página dele
-export const transicaoPar = (slug: string) => `par-${slug}`;

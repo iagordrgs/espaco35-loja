@@ -1,0 +1,194 @@
+/* =====================================================================
+   VITRINE DA PÁGINA INICIAL: parede de reboco com prateleiras de acrílico,
+   no modelo do site de referência (reel). Ver src/components/home/ParedeVitrine.tsx.
+   ===================================================================== */
+
+/* na página inicial o topo fica transparente, por cima da parede */
+.loja:has(.parede) .announcement-bar { display: none; }
+.loja:has(.parede) .site-header { position: absolute; top: 0; left: 0; right: 0; border-bottom: 0; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.loja:has(.parede) .brand-logo { height: 48px; }
+.loja:has(.parede) .desktop-nav a { font-size: 10px; letter-spacing: .16em; color: rgba(255, 255, 255, .82); }
+
+.parede {
+  --margem: clamp(22px, 3.6vw, 56px);
+  position: relative; isolation: isolate; overflow: hidden;
+  height: 100vh; height: 100svh; min-height: 640px;
+  background: #2c282a; color: #f3f0ed;
+}
+
+/* câmera: a parede inteira se move junto (zoom no par escolhido) */
+.parede-camera {
+  position: absolute; inset: 0; transform-origin: 0 0; /* sem will-change: com ele o navegador deixava de desenhar um dos pares */
+  transition: transform 1.05s cubic-bezier(.66, 0, .18, 1);
+}
+.parede-camera.is-movendo { animation: parede-borrao 1.05s ease both; }
+.parede-camera { isolation: isolate; }
+.parede-camera::before { /* a parede continua além da tela: no zoom dos pares das pontas não aparece a borda */
+  position: absolute; inset: -45%; z-index: -1; content: "";
+  background: linear-gradient(rgba(14, 12, 13, .5), rgba(14, 12, 13, .5)), url("/vitrine/parede.jpg") center / 50% auto;
+}
+@keyframes parede-borrao { 0% { filter: none; } 38% { filter: blur(2.4px); } 100% { filter: none; } }
+
+/* reboco + a luz da sala: clara no alto à esquerda, cantos mais escuros */
+.parede-reboco {
+  position: absolute; inset: -3%;
+  background:
+    radial-gradient(ellipse 55% 65% at 14% 4%, rgba(255, 238, 232, .32), rgba(255, 238, 232, 0) 62%),
+    radial-gradient(ellipse 40% 50% at 86% 0%, rgba(255, 232, 226, .10), rgba(255, 232, 226, 0) 70%),
+    radial-gradient(ellipse 120% 95% at 48% 40%, rgba(12, 10, 11, 0) 52%, rgba(12, 10, 11, .62) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, .28) 100%),
+    url("/vitrine/parede.jpg") center / cover;
+}
+
+.parede-grade {
+  position: absolute; left: 5.5%; right: 5.5%; top: 17%; bottom: 12%; margin: 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; column-gap: 2.6%; row-gap: 8%;
+}
+.parede-nicho { position: relative; display: flex; min-width: 0; }
+.parede-par {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.parede-par:focus-visible { outline: 1px solid rgba(255, 255, 255, .7); outline-offset: 6px; }
+
+/* o par: sombra projetada na parede para baixo e à direita (a luz vem de cima à esquerda) */
+.parede-foto {
+  position: relative; display: block; width: 100%; height: 80%; margin-bottom: -1%;
+  filter: drop-shadow(12px 18px 14px rgba(0, 0, 0, .38)) drop-shadow(2px 3px 2px rgba(0, 0, 0, .32));
+  transition: transform .6s cubic-bezier(.2, .8, .2, 1);
+}
+.parede-foto img { object-fit: contain; object-position: center bottom; }
+.is-vendido .parede-foto img { filter: grayscale(.85) brightness(.6); }
+
+/* prateleira de acrílico: tampo translúcido visto de cima + borda frontal que pega a luz, e sombra na parede */
+.parede-prateleira { position: relative; display: block; width: 104%; height: clamp(10px, 1vw, 16px); transition: filter .45s ease; }
+.parede-acrilico {
+  position: absolute; inset: 0; display: block;
+  clip-path: polygon(3% 0, 97% 0, 100% 66%, 100% 100%, 0 100%, 0 66%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .06) 0%, rgba(240, 246, 250, .2) 58%, rgba(255, 255, 255, .95) 66%, rgba(226, 236, 242, .55) 80%, rgba(255, 255, 255, .42) 100%);
+  transition: background .45s ease;
+}
+.parede-prateleira::before { /* sombra da prateleira na parede */
+  position: absolute; left: 3%; right: -2%; top: 100%; height: 22px; content: "";
+  background: radial-gradient(ellipse 50% 100% at 50% 0, rgba(0, 0, 0, .5), rgba(0, 0, 0, 0) 75%);
+  filter: blur(4px); transform: translate(9px, 2px);
+}
+.parede-prateleira::after { /* luz quente que a prateleira acesa joga na parede */
+  position: absolute; left: -14%; right: -14%; top: 30%; height: clamp(70px, 9vw, 150px); content: ""; pointer-events: none;
+  background: radial-gradient(ellipse 50% 62% at 50% 0, rgba(255, 128, 38, .58), rgba(255, 104, 20, .16) 45%, rgba(255, 100, 20, 0) 72%);
+  opacity: 0; transition: opacity .45s ease;
+}
+.parede-par:hover .parede-acrilico, .is-ativo .parede-acrilico, .parede-prateleira.is-acesa .parede-acrilico {
+  background: linear-gradient(180deg, rgba(255, 196, 120, .55) 0%, rgba(255, 150, 60, .8) 58%, #fff1d8 66%, #ff9a3a 80%, #ff7a18 100%);
+}
+.parede-par:hover .parede-prateleira, .is-ativo .parede-prateleira, .parede-prateleira.is-acesa {
+  filter: drop-shadow(0 0 6px rgba(255, 140, 50, .95)) drop-shadow(0 0 22px rgba(255, 112, 26, .5));
+}
+.parede-par:hover .parede-prateleira::after, .is-ativo .parede-prateleira::after, .parede-prateleira.is-acesa::after { opacity: 1; }
+.parede-par:hover .parede-foto { transform: translateY(-2.5%); }
+
+/* nome do par: aparece embaixo da prateleira ao passar o mouse */
+.parede-etiqueta {
+  position: absolute; top: calc(100% + 14px); left: -10%; right: -10%;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center;
+  font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .9);
+  opacity: 0; transform: translateY(-4px); transition: opacity .35s ease, transform .35s ease; pointer-events: none;
+}
+.parede-etiqueta span:last-child { font-weight: 500; letter-spacing: .1em; color: rgba(255, 255, 255, .62); }
+.parede-par:hover .parede-etiqueta, .parede-par:focus-visible .parede-etiqueta { opacity: 1; transform: none; }
+.is-aberta .parede-etiqueta { opacity: 0 !important; }
+
+/* textos da parede: pequenos e discretos */
+.parede-abertura { position: absolute; z-index: 2; left: var(--margem); top: clamp(104px, 14vh, 140px); max-width: 360px; transition: opacity .4s ease; }
+.parede-kicker { margin: 0 0 10px; color: rgba(255, 255, 255, .6); font-size: 10px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; }
+.parede-titulo { margin: 0; color: #f5f2ef; font-family: var(--font-manrope), sans-serif; font-size: clamp(22px, 1.9vw, 30px); font-weight: 500; letter-spacing: -.025em; line-height: 1.1; }
+.parede-sub { margin: 8px 0 0; color: rgba(255, 255, 255, .58); font-size: 12px; }
+.parede-rodape {
+  position: absolute; z-index: 2; left: var(--margem); right: var(--margem); bottom: 22px;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  color: rgba(255, 255, 255, .55); font-size: 10px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; transition: opacity .4s ease;
+}
+.parede-rodape a { color: #fff; }
+.parede-rodape a:hover { color: #ffb36b; }
+.is-aberta .parede-abertura, .is-aberta .parede-rodape { opacity: 0; pointer-events: none; }
+
+/* o par aberto: nome à esquerda, compra à direita, navegação embaixo */
+.parede-detalhe { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.parede-detalhe > * { pointer-events: auto; animation: parede-surge .6s .5s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes parede-surge { from { opacity: 0; transform: translateY(10px); } }
+.parede-detalhe-titulo { position: absolute; left: var(--margem); top: clamp(104px, 14vh, 140px); max-width: 340px; }
+.parede-detalhe-titulo h2 { margin: 0; color: #f7f4f1; font-family: var(--font-manrope), sans-serif; font-size: clamp(28px, 3.1vw, 50px); font-weight: 600; letter-spacing: -.035em; line-height: .96; text-transform: uppercase; }
+.parede-detalhe-texto { margin: 14px 0 0; color: rgba(255, 255, 255, .64); font-size: 12px; line-height: 1.65; }
+.parede-detalhe-compra { position: absolute; right: var(--margem); top: clamp(104px, 14vh, 140px); width: 248px; display: flex; flex-direction: column; gap: 14px; }
+.parede-detalhe-preco { display: flex; justify-content: flex-end; align-items: baseline; gap: 10px; }
+.parede-detalhe-preco s { color: rgba(255, 255, 255, .45); font-size: 12px; }
+.parede-detalhe-preco strong { color: #fff; font-size: 24px; font-weight: 600; letter-spacing: -.03em; }
+.parede-detalhe-ficha { margin: 0; }
+.parede-detalhe-ficha div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid rgba(255, 255, 255, .14); font-size: 11px; }
+.parede-detalhe-ficha dt { color: rgba(255, 255, 255, .5); }
+.parede-detalhe-ficha dd { margin: 0; color: #f3f0ed; text-align: right; }
+.parede-botao {
+  display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 18px;
+  border: 0; border-radius: 999px; background: #f4f0eb; color: #161213; font-size: 12px; font-weight: 700; letter-spacing: .02em; cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+.parede-botao:hover { background: #fff; transform: translateY(-1px); }
+.parede-botao.is-indisponivel { background: rgba(255, 255, 255, .12); color: rgba(255, 255, 255, .6); cursor: default; transform: none; }
+.parede-link { display: inline-flex; align-items: center; gap: 8px; padding: 6px 0; border: 0; background: none; color: rgba(255, 255, 255, .78); font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
+.parede-link:hover { color: #fff; }
+.parede-detalhe-nav { position: absolute; left: var(--margem); right: var(--margem); bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
+.parede-paginas { display: flex; align-items: center; gap: 12px; color: rgba(255, 255, 255, .78); font-size: 11px; font-weight: 600; letter-spacing: .16em; }
+.parede-paginas button { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(255, 255, 255, .3); border-radius: 50%; background: transparent; color: #fff; font-size: 16px; cursor: pointer; }
+.parede-paginas button:hover { border-color: #fff; }
+
+/* ===== celular: duas colunas na parede; o par cresce até a tela cheia ===== */
+@media (max-width: 900px) {
+  .loja:has(.parede) .brand-logo { height: 44px; }
+  .parede { display: flex; flex-direction: column; height: auto; min-height: 0; padding: 96px 0 30px; }
+  /* câmera parada: a parede cobre a seção inteira (inclusive atrás do topo) */
+  .parede-camera { position: static; inset: auto; transform: none !important; transition: none; animation: none !important; }
+  .parede-camera::before { display: none; }
+  .parede-reboco { position: absolute; inset: 0; z-index: -1; }
+  .parede-abertura { order: -1; }
+  .parede-abertura, .parede-rodape { position: relative; left: auto; right: auto; top: auto; bottom: auto; }
+  .parede-abertura { padding: 0 18px; }
+  .parede-grade { position: relative; inset: auto; margin: 28px 14px 0; grid-template-columns: 1fr 1fr; grid-template-rows: none; column-gap: 16px; row-gap: 22px; }
+  .parede-par { aspect-ratio: 1 / .92; height: auto; }
+  .parede-etiqueta { position: static; margin-top: 14px; opacity: 1; transform: none; font-size: 10px; }
+  .parede-nicho { padding-bottom: 6px; }
+  .parede-rodape { margin: 34px 18px 0; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .parede-rodape a { display: inline-flex; min-height: 44px; align-items: center; }
+
+  .parede-detalhe.is-celular {
+    position: fixed; inset: 0; z-index: 80; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    display: flex; flex-direction: column; gap: 20px; padding: 88px 18px 36px; /* abaixo do topo do site, que fica por cima */
+    background:
+      radial-gradient(ellipse 80% 45% at 20% 0%, rgba(255, 238, 232, .22), rgba(255, 238, 232, 0) 65%),
+      radial-gradient(ellipse 130% 100% at 50% 40%, rgba(12, 10, 11, 0) 50%, rgba(12, 10, 11, .6) 100%),
+      url("/vitrine/parede.jpg") center / cover, #2c282a;
+    animation: parede-cresce .55s cubic-bezier(.2, .8, .2, 1) both;
+  }
+  .parede-detalhe.is-celular > * { position: static; width: auto; max-width: none; animation-delay: .25s; }
+  .parede-detalhe.is-celular .parede-detalhe-nav { order: -1; }
+  .parede-detalhe-palco { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 40vh; height: 40svh; margin-top: 8px; animation: none !important; }
+  .parede-foto-grande { width: 94%; height: 88%; }
+  .parede-detalhe.is-celular .parede-detalhe-preco { justify-content: flex-start; }
+  .parede-detalhe.is-celular .parede-botao { min-height: 52px; font-size: 15px; }
+  .parede-detalhe.is-celular .parede-link { min-height: 44px; font-size: 11px; }
+  .parede-detalhe-titulo h2 { font-size: 30px; }
+  .parede-detalhe-texto { font-size: 14px; }
+  .parede-detalhe-ficha div { font-size: 13px; }
+}
+@keyframes parede-cresce { from { opacity: 0; transform: scale(.9); } }
+
+@media (hover: none) {
+  .parede-par:hover .parede-foto { transform: none; }
+  .parede-nicho:not(.is-ativo) .parede-par:hover .parede-prateleira:not(.is-acesa) { filter: none; }
+  .parede-nicho:not(.is-ativo) .parede-par:hover .parede-prateleira:not(.is-acesa) .parede-acrilico { background: linear-gradient(180deg, rgba(255, 255, 255, .06) 0%, rgba(240, 246, 250, .2) 58%, rgba(255, 255, 255, .95) 66%, rgba(226, 236, 242, .55) 80%, rgba(255, 255, 255, .42) 100%); }
+  .parede-nicho:not(.is-ativo) .parede-par:hover .parede-prateleira:not(.is-acesa)::after { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parede-camera { transition: none; animation: none !important; }
+  .parede-detalhe > *, .parede-detalhe.is-celular { animation: none; }
+}

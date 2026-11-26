@@ -2,9 +2,10 @@ import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import AtacadoChamada from "@/components/AtacadoChamada";
 import CategoryShowcase, { type ShowcaseItem } from "@/components/home/CategoryShowcase";
-import Vitrine from "@/components/home/Vitrine";
+import ParedeVitrine from "@/components/home/ParedeVitrine";
 import StoryParallax from "@/components/home/StoryParallax";
 import { getProductsByCategory, isAvailable, type Product } from "@/data/products";
+import { VITRINE } from "@/data/vitrine";
 import { getCatalogo } from "@/lib/estoque";
 
 const countAvailable = (catalogo: Product[], category: "sandalias" | "tenis" | "sapatos") =>
@@ -24,7 +25,7 @@ export default async function Home() {
 
   return (
     <>
-      <Vitrine catalogo={catalogo} />
+      <ParedeVitrine pares={VITRINE.map((codigo) => catalogo.find((p) => p.code === codigo)).filter((p): p is Product => Boolean(p))} />
 
       <div className="ticker" aria-label="Diferenciais Espaço 35">
         <div className="ticker-track">
