@@ -125,29 +125,9 @@ def recortar(origem: Path, forte: bool = False, contato: bool = False, vao_minim
     cor[sombra] = np.array([22, 16, 12], dtype=np.float32)
 
     out = Image.fromarray(np.dstack([cor, alfa * 255]).astype(np.uint8), "RGBA")
-    out = nivelar(out.crop(out.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()))
+    out = out.crop(out.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
     out.thumbnail((1000, 1000))
     return out
-
-
-def nivelar(im: Image.Image) -> Image.Image:
-    """Gira o par para o salto e a ponta ficarem na mesma linha: assim ele assenta na prateleira em vez de parecer
-    apoiado só na ponta (as fotos de estúdio são tiradas de cima, com o salto mais alto que a ponta)."""
-    a = np.array(im.getchannel("A")) > 128
-    pontos = [(x, int(np.where(a[:, x])[0].max())) for x in range(a.shape[1]) if a[:, x].any()]
-    casco = []  # contorno de baixo (casco convexo inferior)
-    for p in pontos:
-        while len(casco) >= 2:
-            (x1, y1), (x2, y2) = casco[-2], casco[-1]
-            if (x2 - x1) * (p[1] - y1) - (y2 - y1) * (p[0] - x1) >= 0:
-                casco.pop()
-            else:
-                break
-        casco.append(p)
-    # aresta de apoio: a mais longa do contorno de baixo (do salto até a frente da sola)
-    (x1, y1), (x2, y2) = max(zip(casco, casco[1:]), key=lambda e: e[1][0] - e[0][0])
-    girado = im.rotate(np.degrees(np.arctan2(y2 - y1, x2 - x1)), resample=Image.BICUBIC, expand=True)
-    return girado.crop(girado.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
 
 
 def prova(imgs, fundo_rgb, nome):

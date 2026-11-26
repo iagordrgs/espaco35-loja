@@ -12,7 +12,3 @@ Modo de cada par (conferir a prova que o programa indica antes de publicar):
 - `coluna`: prata, metálico claro e tênis com sola em degradê (ex.: E35-001, E35-017): a sombra é tratada coluna por coluna, só abaixo do sapato.
 
 Usados em 2026-11-26: forte em E35-014, 004, 027, 009, 016, 012, 041; forte com metal em E35-055;  ancora12 em E35-001; contato e ancora4 em E35-062. O E35-017 (sola branca em degradê) não recortou bem e saiu da vitrine.
-
-## Par assentado na prateleira
-
-As fotos de estúdio são tiradas de cima, com o salto mais alto que a ponta. A ferramenta gira cada par até o salto e a frente da sola ficarem na mesma linha (função `nivelar`), para o par assentar no tampo da prateleira em vez de parecer apoiado só na ponta. Não precisa de modo: vale para todos.
