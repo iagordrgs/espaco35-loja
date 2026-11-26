@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { HORARIO, INSTAGRAM, LINK_ATACADO_WHATSAPP, VENDEDOR, WHATSAPP, WHATSAPP_EXIBIDO, linkWhatsApp } from "@/lib/site";
 
@@ -9,7 +10,7 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="footer-main">
         <div className="footer-brand">
-          <Link href="/" className="footer-wordmark">ESPAÇO <span>35</span></Link>
+          <Link href="/" className="footer-wordmark" aria-label="Espaço 35 — início"><Image src="/marca/logo-espaco35.webp" alt="Espaço 35 Calçados Fortaleza" width={360} height={315} className="footer-logo" /></Link>
           <p>Calçados femininos para quem sempre calça 35. Uma curadoria de pares novos, originais e com caixa.</p>
         </div>
         <div className="footer-column">

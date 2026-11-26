@@ -1,12 +1,10 @@
 import Link from "next/link";
-import ProductCard from "@/components/ProductCard";
 import Reveal from "@/components/Reveal";
 import AtacadoChamada from "@/components/AtacadoChamada";
 import CategoryShowcase, { type ShowcaseItem } from "@/components/home/CategoryShowcase";
-import HeroCampaign from "@/components/home/HeroCampaign";
-import ProductRail from "@/components/home/ProductRail";
+import Vitrine from "@/components/home/Vitrine";
 import StoryParallax from "@/components/home/StoryParallax";
-import { getFeatured, getProductsByCategory, isAvailable, type Product } from "@/data/products";
+import { getProductsByCategory, isAvailable, type Product } from "@/data/products";
 import { getCatalogo } from "@/lib/estoque";
 
 const countAvailable = (catalogo: Product[], category: "sandalias" | "tenis" | "sapatos") =>
@@ -22,12 +20,11 @@ const ticker = ["Tamanho 35", "Peças únicas", "Novos e originais", "Enviamos p
 
 export default async function Home() {
   const catalogo = await getCatalogo();
-  const featured = getFeatured(catalogo).slice(0, 10);
   const showcase: ShowcaseItem[] = showcaseBase.map((item) => ({ ...item, count: countAvailable(catalogo, item.key as "sandalias" | "tenis" | "sapatos") }));
 
   return (
     <>
-      <HeroCampaign />
+      <Vitrine catalogo={catalogo} />
 
       <div className="ticker" aria-label="Diferenciais Espaço 35">
         <div className="ticker-track">
@@ -48,18 +45,6 @@ export default async function Home() {
       </section>
 
       <AtacadoChamada variante="banner" />
-
-      <section id="vitrine" className="home-section home-feature">
-        <Reveal className="section-heading section-shell">
-          <div><span className="eyebrow">Uma seleção Espaço 35</span><h2>Escolhas que ficam.</h2></div>
-          <Link className="section-link" href="/produtos">Descubra mais pares <span>↗</span></Link>
-        </Reveal>
-        <ProductRail label="Destaques da coleção, arraste para o lado">
-          {featured.map((product) => (
-            <div key={product.slug} className="rail-item"><ProductCard product={product} reveal={false} /></div>
-          ))}
-        </ProductRail>
-      </section>
 
       <StoryParallax />
     </>

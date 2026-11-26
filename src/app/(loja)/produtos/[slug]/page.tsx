@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import AddToCart from "@/components/AddToCart";
@@ -8,6 +9,7 @@ import ShareProduct from "@/components/ShareProduct";
 import AtacadoChamada from "@/components/AtacadoChamada";
 import { formatPrice, getProduct, getProductsByCategory, isAvailable, products } from "@/data/products";
 import { getCatalogo } from "@/lib/estoque";
+import { VITRINE, transicaoPar } from "@/data/vitrine";
 import { FRETE_FORTALEZA } from "@/lib/frete";
 import { WHATSAPP_EXIBIDO, linkWhatsApp } from "@/lib/site";
 
@@ -45,7 +47,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <Link href="/">Início</Link> <span aria-hidden="true">/</span> <Link href="/produtos">Coleção</Link> <span aria-hidden="true">/</span> <span>{product.name}</span>
       </nav>
       <div className="detail-grid">
-        <ProductGallery images={product.images} alt={product.name} esgotado={product.soldOut} />
+        {VITRINE.includes(product.code) ? (
+          // par da vitrine: a foto chega "crescendo" a partir da prateleira da página inicial
+          <ViewTransition name={transicaoPar(product.slug)} share="morph" default="none">
+            <div><ProductGallery images={product.images} alt={product.name} esgotado={product.soldOut} /></div>
+          </ViewTransition>
+        ) : (
+          <ProductGallery images={product.images} alt={product.name} esgotado={product.soldOut} />
+        )}
         <div className="detail-info">
           <div className="detail-brandline"><span>{product.brand}</span><span className="detail-code">Cód. {product.code}</span></div>
           <h1 className="detail-title">{product.name}</h1>

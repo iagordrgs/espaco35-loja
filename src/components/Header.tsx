@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/context/CartContext";
@@ -31,8 +32,7 @@ export default function Header() {
       <header className="site-header">
         <div className="header-inner">
           <Link href="/" className="brand-lockup" aria-label="Espaço 35 — início">
-            <span className="brand-mark">35</span>
-            <span className="brand-name">ESPAÇO<span>CALÇADOS FEMININOS</span></span>
+            <Image src="/marca/logo-espaco35.webp" alt="Espaço 35 Calçados Fortaleza" width={360} height={315} className="brand-logo" priority />
           </Link>
 
           <nav className="desktop-nav" aria-label="Navegação principal">
